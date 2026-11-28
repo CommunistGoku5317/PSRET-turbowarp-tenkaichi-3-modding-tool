@@ -302,7 +302,7 @@ function renderQrsCards(infos) {
     });
     const importButton = document.createElement('button');
     importButton.className = 'secondary';
-    importButton.textContent = 'Reimporta PNG (palette fissa)';
+    importButton.textContent = 'Importa PNG KkTeam / indicizzato';
     importButton.addEventListener('click', () => {
       const input = document.createElement('input');
       input.type = 'file';
