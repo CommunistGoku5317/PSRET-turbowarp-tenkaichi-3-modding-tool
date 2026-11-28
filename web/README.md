@@ -30,7 +30,7 @@ AFS / AFL / Spike PAK parsing is provided by the shared C/WASM core. Generic 7z/
 4. **Reimporta PNG (palette fissa)** accepts only an indexed PNG of the same dimensions and exact logical RGBA palette. It encodes the new index array in the original 4-bit/8-bit mode, keeps the QRS palette record and CLUT bytes untouched, and rejects the import if the round-trip differs.
 5. Before downloading, the browser checks that other decodable textures in the same entry remain pixel-identical and validates the rebuilt AFS/PAK table.
 
-Supported indexed PNG input: non-interlaced color type 3 with bit depth 1, 2, 4 or 8. The importer validates chunk CRCs, dimensions, PLTE/tRNS, decompressed row filters and all pixel indices. The exporter uses 4-bit indexed PNG for palettes up to 16 colors and 8-bit for 256-color palettes.
+Supported indexed PNG input: non-interlaced color type 3 with bit depth 1, 2, 4 or 8. The importer validates chunk CRCs, dimensions, PLTE/tRNS, decompressed row filters and all pixel indices. It also accepts 8-bit indexed PNGs (`color type 3`, `bit depth 8`), including the `QImage::Format_Indexed8` style used by KkTeam QRS Explorer; the PNG's storage depth may differ from the original QRS 4-bit/8-bit depth because the QRS encoder repacks the same logical indices into the original texture format. The exporter uses 4-bit indexed PNG for palettes up to 16 colors and 8-bit for 256-color palettes.
 
 ## TexFile metadata
 
