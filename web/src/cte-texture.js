@@ -123,7 +123,7 @@ export function getPspStorageInfo(width, height, bpp) {
   return Object.freeze({ width, height, bpp, rowBytes, strideBytes, paddedHeight, storageBytes: strideBytes * paddedHeight });
 }
 
-/** PSP 16x8-byte block unswizzle. Returns rows with their 16-byte-aligned stride. */
+/** PSP 16x8-byte block unswizzle. Output rows retain the aligned 16-byte stride. */
 export function unswizzlePsp(input, width, height, bpp) {
   const src = bytes(input);
   const info = getPspStorageInfo(width, height, bpp);
@@ -142,20 +142,20 @@ export function unswizzlePsp(input, width, height, bpp) {
   return out;
 }
 
-/** PSP 16x8-byte block swizzle. Input rows must include 16-byte row padding. */
+/** PSP 16x8-byte block swizzle. Input is compact row-major data (no row padding). */
 export function swizzlePsp(input, width, height, bpp) {
   const src = bytes(input);
   const info = getPspStorageInfo(width, height, bpp);
-  if (src.length < info.strideBytes * info.height) throw new RangeError('Payload PSP lineare troncato.');
+  if (src.length < info.rowBytes * info.height) throw new RangeError('Payload PSP lineare troncato.');
   const out = new Uint8Array(info.storageBytes);
   const blocksPerRow = info.strideBytes >>> 4;
   for (let y = 0; y < info.height; y++) {
-    for (let x = 0; x < info.strideBytes; x++) {
+    for (let x = 0; x < info.rowBytes; x++) {
       const blockX = x >>> 4;
       const blockY = y >>> 3;
       const blockAddress = (blockX + blockY * blocksPerRow) * 128;
       const localPosition = (x & 15) + ((y & 7) << 4);
-      out[blockAddress + localPosition] = src[y * info.strideBytes + x];
+      out[blockAddress + localPosition] = src[y * info.rowBytes + x];
     }
   }
   return out;
@@ -169,18 +169,6 @@ export function cropPspRowPadding(input, width, height, bpp) {
   if (src.length < info.strideBytes * info.height) throw new RangeError('Buffer PSP lineare troncato.');
   for (let y = 0; y < info.height; y++) {
     out.set(src.subarray(y * info.strideBytes, y * info.strideBytes + info.rowBytes), y * info.rowBytes);
-  }
-  return out;
-}
-
-/** Add PSP's 16-byte row padding to a compact linear image. */
-export function padPspRows(input, width, height, bpp) {
-  const src = bytes(input);
-  const info = getPspStorageInfo(width, height, bpp);
-  if (src.length < info.rowBytes * info.height) throw new RangeError('Immagine PSP lineare troncata.');
-  const out = new Uint8Array(info.strideBytes * info.height);
-  for (let y = 0; y < info.height; y++) {
-    out.set(src.subarray(y * info.rowBytes, y * info.rowBytes + info.rowBytes), y * info.strideBytes);
   }
   return out;
 }
