@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   transformPs2_8bpp, transformPs2_4bppCte,
   getPspStorageInfo, swizzlePsp, unswizzlePsp,
-  cropPspRowPadding, padPspRows
+  cropPspRowPadding
 } from '../src/cte-texture.js';
 import {
   scanCteQrsHeaders, buildCtePluginTextures, generateCtePluginIni
@@ -44,21 +44,19 @@ test('CTE PS2 rejects dimensions that do not form a complete swizzle permutation
   assert.throws(() => transformPs2_8bpp(new Uint8Array(19 * 7), 19, 7), /Geometria PS2/);
 });
 
-test('PSP 8bpp padded rows round-trip', () => {
+test('PSP 8bpp compact rows round-trip through padded swizzled storage', () => {
   const info = getPspStorageInfo(19, 9, 8);
   const compact = seq(19 * 9, 256, 13, 9);
-  const padded = padPspRows(compact, 19, 9, 8);
-  const swizzled = swizzlePsp(padded, 19, 9, 8);
+  const swizzled = swizzlePsp(compact, 19, 9, 8);
   const linear = unswizzlePsp(swizzled, 19, 9, 8);
   assert.deepEqual(cropPspRowPadding(linear, 19, 9, 8), compact);
   assert.equal(info.strideBytes, 32);
   assert.equal(info.paddedHeight, 16);
 });
 
-test('PSP 4bpp padded rows round-trip', () => {
+test('PSP 4bpp compact rows round-trip through padded swizzled storage', () => {
   const compact = seq((18 * 9) / 2, 256, 17, 5);
-  const padded = padPspRows(compact, 18, 9, 4);
-  const swizzled = swizzlePsp(padded, 18, 9, 4);
+  const swizzled = swizzlePsp(compact, 18, 9, 4);
   const linear = unswizzlePsp(swizzled, 18, 9, 4);
   assert.deepEqual(cropPspRowPadding(linear, 18, 9, 4), compact);
 });
