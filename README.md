@@ -48,3 +48,12 @@ The planned desktop packages are **Windows** and **Linux** only; macOS is not a 
 - Thanks to **[z3xox](https://github.com/z3xox)** and the [BT3-Decompiled](https://github.com/z3xox/BT3-Decompiled) / [Tenkaichi3Decomp](https://github.com/z3xox/Tenkaichi3Decomp) projects for their decompilation work.
 
 Licensed under **GPL-3.0**. See [LICENSE](LICENSE).
+
+## Testing & Feedback Wanted (v0.3)
+
+I am looking for real-world test reports from BT3 modders! If you try this tool on your PS2/Wii ISO, `.PAK` archives, `common_character_info.dat`, or QRS textures, please **open an Issue** (or reply on Discord/Reddit) letting me know:
+
+- **What worked** (e.g., *"Edited Goku's stats in PAK X and rebuilt ISO — booted fine on PCSX2"*).
+- **What broke** (e.g., *"Replacing entry #4 in character.pak corrupted the archive"* or *"Texture X decoded with wrong colors"*).
+
+*Note: Active development on QRS texture decoding is paused, so bug reports on PAK rebuilding, ISO handling, and CHARA parameters are especially helpful!*
