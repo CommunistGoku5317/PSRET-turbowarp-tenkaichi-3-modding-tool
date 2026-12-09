@@ -56,4 +56,4 @@ I am looking for real-world test reports from BT3 modders! If you try this tool 
 - **What worked** (e.g., *"Edited Goku's stats in PAK X and rebuilt ISO — booted fine on PCSX2"*).
 - **What broke** (e.g., *"Replacing entry #4 in character.pak corrupted the archive"* or *"Texture X decoded with wrong colors"*).
 
-Huge thanks in advance to anyone!
+**Huge thanks in advance to anyone!**
