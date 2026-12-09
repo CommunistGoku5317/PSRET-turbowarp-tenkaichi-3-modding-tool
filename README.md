@@ -56,3 +56,6 @@ I am looking for real-world test reports from BT3 modders! If you try this tool 
 - **What worked** (e.g., *"Edited Goku's stats in PAK X and rebuilt ISO — booted fine on PCSX2"*).
 - **What broke** (e.g., *"Replacing entry #4 in character.pak corrupted the archive"* or *"Texture X decoded with wrong colors"*).
 
+> ### 💬 Testing & Feedback Wanted (v0.3)
+> Have you tested **BT3 Web Modder 0.3** on your PS2/Wii ISO, `.PAK` archives, or character parameters? 
+> Please share a quick report (*"this worked"* or *"this broke"*) in the **[v0.3 Test Reports Discussion](https://github.com/CommunistGoku5317/PSRET-turbowarp-tenkaichi-3-modding-tool/discussions/1)** or open an **[Issue](https://github.com/CommunistGoku5317/PSRET-turbowarp-tenkaichi-3-modding-tool/issues)**!
