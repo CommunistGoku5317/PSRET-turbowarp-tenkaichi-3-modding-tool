@@ -1,40 +1,50 @@
-# BT3 Modder 0.1 (`BT3_Web_Modder.js` & `BT3_Desktop_Modder`)
+# BT3 Modder 0.3
 
-A browser-based and desktop archive explorer, rebuilder, and **QRS texture decoder** for *Dragon Ball Z: Budokai Tenkaichi 3* (PS2/Wii), available as a TurboWarp extension and a standalone desktop app.
+**BT3 Web Modder** is a TurboWarp custom extension for exploring and modifying *Dragon Ball Z: Budokai Tenkaichi 3* (PS2/Wii) archives and textures.
 
-## Available Editions
+## Edition
 
-* **🌐 BT3 Web Modder (`BT3_Web_Modder.js`):** Unsandboxed extension for TurboWarp / CodeTorch.
-* **🖥️ BT3 Desktop Modder (`v0.1`):** Standalone utility with a **GUI Mode** (quick import for `.AFS`, `.PAK`, `.AFL` and `.ZIP` building) and a **Scriptable CLI Mode** supporting `.PSRTCM` scripts.
+- **BT3 Web Modder 0.3** (`BT3-Web-Modder.js`): unsandboxed custom extension for TurboWarp.
+- **Desktop edition:** Windows and Linux are the target PC platforms. Native desktop builds are not included in this repository yet.
 
-## Core Features
+## Features
 
-* **Archive Support:** Browse, search, and extract `.afs`, `.pak`, and `.afl` files (including nested archives) with memory-efficient streaming via `blob.slice()`.
-* **Rebuilding & Export:** Replace AFS entries with `2048-byte` alignment, build `.afs` archives from `.zip` files, and export data to `.zip`, `.txt`, and `.csv`.
-* **QRS Texture Decoder (4-bit & 8-bit):** Features static analysis from the original loader (`0x404780` mapper, PS2 GS swizzling, CT32 CSM1 CLUT unscrambling), live canvas preview, and one-click PNG export.
+- **AFS / PAK / AFL:** load, browse, search, inspect, and extract archive entries, including nested archives.
+- **Single-entry replacement:** replace one selected archive entry at a time. For PAK files, the rebuild updates the selected entry and its required offsets while preserving the other entries' data.
+- **CHARA parameters:** double-click `common_character_info.dat` in a supported PAK to open the parameter editor; save the edited data back as that single PAK entry.
+- **QRS textures:** inspect and decode 4-bit and 8-bit texture records, preview textures, and export PNG files.
+- **BPE / ISO / VIF tools:** includes the relevant archive, ISO, compression, and model-stream inspection tools exposed by the extension.
+- **Indexes and exports:** export archive listings to TXT/CSV and archive contents to ZIP.
 
-## Screenshots & Layout
+## Installation
 
-* **Web Edition:** Includes AFS Explorer, QRS Texture Decoder, and custom TurboWarp/Scratch blocks.
-* **Desktop Edition:** Features a Graphical User Interface (GUI) and a Scriptable Terminal (`.PSRTCM`).
+1. Open [TurboWarp](https://turbowarp.org/).
+2. Enable **Unsandboxed** extensions.
+3. Choose **Add Extension → Custom Extension → Text**.
+4. Paste the contents of [BT3-Web-Modder.js](BT3-Web-Modder.js).
 
-## Quick Start & Roadmap
-
-* **Installation:** Use the **[Installation Guide](Install-guide.md)** for TurboWarp setup or grab the latest build from the **[Releases](../../releases)** page.
-* **Known Issues:** Ongoing work includes fixing `PSMT4`/`PSMCT32` page wrapping/deswizzling artifacts, multi-texture PAK palette pairing, and experimental PNG re-import (`encodeQrs4Texture` / `encodeQrs8Texture`).
+See the [Installation Guide](Install-guide.md) for additional details.
 
 ## Documentation
 
-The detailed documentation for the TurboWarp web extension is available in [docs/](docs/):
+- [Getting Started](docs/01-getting-started.md)
+- [Blocks Reference](docs/02-blocks-reference.md)
+- [Texture Modding Tutorial](docs/03-texture-modding-tutorial.md)
+- [Technical Specs and Architecture](docs/04-technical-specs-and-architecture.md)
 
-* [Getting Started](docs/01-getting-started.md)
-* [Blocks Reference](docs/02-blocks-reference.md)
-* [Texture Modding Tutorial](docs/03-texture-modding-tutorial.md)
-* [Technical Specs and Architecture](docs/04-technical-specs-and-architecture.md)
+## PC builds
 
-## Credits & License
+The planned desktop packages are **Windows** and **Linux** only; macOS is not a target. The repository currently contains the TurboWarp JavaScript extension and its documentation, but not a native desktop application project or packaging configuration. Therefore Windows/Linux installers cannot yet be built from this repository. Desktop build assets will be published here when the native application source and build setup are added.
 
-* **Credits:**
-  * Special thanks to **KkTeam (`KkTeamQrsExplorer`)** for reverse-engineering Spike's QRS texture formats and PS2 GS swizzling.
-  * Special thanks to **[z3xox](https://github.com/z3xox)** and the **[BT3-Decompiled](https://github.com/z3xox/BT3-Decompiled)** / **[Tenkaichi3Decomp](https://github.com/z3xox/Tenkaichi3Decomp)** projects for their open-source decompilation work on *Dragon Ball Z: Budokai Tenkaichi 3*, which provided invaluable insight into the game's internal functions and asset loaders.
-* **License:** Licensed under the **GPL 3.0 License** (see [LICENSE](LICENSE)).
+## Known limitations
+
+- QRS 4-bit/8-bit decoding and palette association are format-sensitive; verify exported textures before using them in a mod.
+- Some texture re-import paths remain experimental.
+- The extension requires TurboWarp's unsandboxed extension mode.
+
+## Credits and license
+
+- Thanks to **KkTeam** (`KkTeamQrsExplorer`) for reverse-engineering work on QRS textures and PS2 GS swizzling.
+- Thanks to **[z3xox](https://github.com/z3xox)** and the [BT3-Decompiled](https://github.com/z3xox/BT3-Decompiled) / [Tenkaichi3Decomp](https://github.com/z3xox/Tenkaichi3Decomp) projects for their decompilation work.
+
+Licensed under **GPL-3.0**. See [LICENSE](LICENSE).
