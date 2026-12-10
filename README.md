@@ -1,6 +1,6 @@
 # BT3 Modder 0.3
 
-**BT3 Web Modder** is a TurboWarp custom extension for exploring and modifying *Dragon Ball Z: Budokai Tenkaichi 3* (PS2/Wii) archives and textures.
+**BT3 Web Modder** is a TurboWarp custom extension for exploring and modifying *Dragon Ball Z: Budokai Tenkaichi 3* archives and textures.
 
 ## Edition
 
