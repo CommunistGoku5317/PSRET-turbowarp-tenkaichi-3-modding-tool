@@ -1,10 +1,10 @@
-# BT3 Modder 0.3
+# BT3 Modder 0.3.1
 
 **BT3 Web Modder** is a TurboWarp custom extension for exploring and modifying *Dragon Ball Z: Budokai Tenkaichi 3* archives and textures.
 
 ## Edition
 
-- **BT3 Web Modder 0.3** (`BT3-Web-Modder.js`): unsandboxed custom extension for TurboWarp.
+- **BT3 Web Modder 0.3.1** (`BT3-Web-Modder.js`): unsandboxed custom extension for TurboWarp.
 - **Desktop edition:** Windows and Linux are the target PC platforms. Native desktop builds are not included in this repository yet.
 
 ## Features
@@ -15,6 +15,7 @@
 - **QRS textures:** inspect and decode 4-bit and 8-bit texture records, preview textures, and export PNG files.
 - **BPE / ISO / VIF tools:** includes the relevant archive, ISO, compression, and model-stream inspection tools exposed by the extension.
 - **Indexes and exports:** export archive listings to TXT/CSV and archive contents to ZIP.
+- **Batch downloads (0.3.1):** use the checkbox in the explorer's top bar to switch between immediate downloads and collecting exported files in memory; use the final ZIP button to download the collection in one archive. Immediate downloads remain enabled by default.
 
 ## Installation
 
@@ -48,6 +49,10 @@ The planned desktop packages are **Windows** and **Linux** only; macOS is not a 
 - Thanks to **[z3xox](https://github.com/z3xox)** and the [BT3-Decompiled](https://github.com/z3xox/BT3-Decompiled) / [Tenkaichi3Decomp](https://github.com/z3xox/Tenkaichi3Decomp) projects for their decompilation work.
 
 Licensed under **GPL-3.0**. See [LICENSE](LICENSE).
+
+## Version 0.3.1
+
+This is a small convenience update focused on download management. In deferred mode, exported files are held temporarily in browser memory and packaged into one ZIP only when requested. They are not written to the PC's disk individually. Large collections still require enough available memory while the ZIP is being prepared.
 
 ## Testing & Feedback Wanted (v0.3)
 
