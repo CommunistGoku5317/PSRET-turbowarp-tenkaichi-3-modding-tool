@@ -1,4 +1,4 @@
-// BT3 Web Modder 0.3 — TurboWarp, embedded C/WASM core
+// BT3 Web Modder 0.3.1 — TurboWarp, embedded C/WASM core
 // Supporto BPE BT3: decompressione e ricompressione dei PAK interni.
 /*
  * NOTA STORICA — commento interno, non mostrato nell'interfaccia.
@@ -1514,7 +1514,7 @@
       this.isoInfo = null; this.isoDirectoryStack = []; this.isoFileHandle = null;
       this.lang = 'en';
       try { const saved = localStorage.getItem('bt3webmodder.language'); if (['it','es','pt','en','uk','ru'].includes(saved)) this.lang = saved; } catch (_) {}
-      this.status = this.t('Waiting for an AFS or PAK archive.'); this.searchResultIndex = -1; this.zipPromise = null; this.libArchivePromise = null; this.selectedIndex = -1; this.panel = null; this.characterInfoPanel=null; this.characterInfoEditor=null; this.qrsCache = new Map(); this.qrsPreview = null;
+      this.status = this.t('Waiting for an AFS or PAK archive.'); this.searchResultIndex = -1; this.zipPromise = null; this.batchDownloads = false; this.pendingDownloads = []; this.libArchivePromise = null; this.selectedIndex = -1; this.panel = null; this.characterInfoPanel=null; this.characterInfoEditor=null; this.qrsCache = new Map(); this.qrsPreview = null;
       this.wasmCorePromise = null; this.wasmCoreState = 'embedded'; this.wasmCoreError = '';
       this.lastTexFileInfo = null; this.lastModelVifInfo = null;
       // Built-in character DAT editor plus generic plugin bridge.
@@ -1738,10 +1738,10 @@
     }
     translations = {
       it: {
-        'Waiting for an AFS or PAK archive.':'In attesa di un archivio AFS o PAK.', 'Load AFS archive':'Carica archivio AFS','Load PAK archive':'Carica archivio PAK','Open archive in selected entry':'Apri archivio nella voce selezionata','Back to previous archive':'Torna all’archivio precedente','Load AFL name index':'Carica indice nomi AFL','Open archive explorer':'Apri esplora archivio','Create new AFS from ZIP archive':'Crea nuovo AFS da archivio ZIP/RAR/7Z','Extract file at index [INDEX]':'Estrai file con indice [INDEX]','Search for file named [NAME]':'Cerca file chiamato [NAME]','AFL name at index [INDEX]':'Nome AFL con indice [INDEX]','File size at index [INDEX]':'Dimensione file con indice [INDEX]','Number of files in archive':'Numero file nell’archivio','Index of last search result':'Indice dell’ultimo risultato di ricerca','Complete file list as JSON':'Elenco completo dei file in JSON','Load AFS archive (legacy)':'Carica archivio AFS (legacy)','Load AFL name index (legacy)':'Carica indice nomi AFL (legacy)','Number of AFS files':'Numero file AFS','File name at index [I]':'Nome file all’indice [I]','File size at index [I]':'Dimensione file all’indice [I]','File offset at index [I]':'Offset file all’indice [I]','Search for name containing [Q]':'Cerca nome contenente [Q]','Search result index':'Indice risultato ricerca','Export file at index [I]':'Esporta file all’indice [I]','Export TXT index':'Esporta indice TXT','Export CSV index':'Esporta indice CSV','Export archive as ZIP':'Esporta archivio in formato ZIP','Replace file at index [I] with local file':'Sostituisci file all’indice [I] con file locale','BT3 Web Modder status':'Stato BT3 Web Modder','Replace selected AFS or PAK entry with a local file':'Sostituisci la voce AFS o PAK selezionata con un file locale','Analyze selected TexFile metadata':'Analizza i metadati TexFile selezionati','TexFile metadata as JSON':'Metadati TexFile in JSON','Scan selected model VIF stream':'Analizza lo stream VIF del modello selezionato','Model VIF scan as JSON':'Analisi VIF del modello in JSON','Rebase selected VIF TBP [TBP] CBP [CBP] TBP2 [TBP2] CBP2 [CBP2]':'Ricalcola VIF selezionato TBP [TBP] CBP [CBP] TBP2 [TBP2] CBP2 [CBP2]','Archive diagnostics':'Diagnostica archivio','Search name or entry':'Cerca nome o elemento','Close':'Chiudi','NAME / ENTRY                         TYPE / DETAILS':'NOME / ELEMENTO                         TIPO / DETTAGLI','Open AFS':'Apri AFS','Open PAK':'Apri PAK','Open selected':'Apri selezionato','Back':'Indietro','Extract selected':'Estrai selezionato','Export ZIP':'Esporta ZIP','Create AFS from ZIP':'Crea AFS da ZIP/RAR/7Z','No file selected.':'Nessun file selezionato.','Selection cancelled.':'Selezione annullata.'
+        'Waiting for an AFS or PAK archive.':'In attesa di un archivio AFS o PAK.', 'Download each file immediately':'Scarica subito ogni file', 'Download collected files':'Scarica file raccolti', 'Load AFS archive':'Carica archivio AFS','Load PAK archive':'Carica archivio PAK','Open archive in selected entry':'Apri archivio nella voce selezionata','Back to previous archive':'Torna all’archivio precedente','Load AFL name index':'Carica indice nomi AFL','Open archive explorer':'Apri esplora archivio','Create new AFS from ZIP archive':'Crea nuovo AFS da archivio ZIP/RAR/7Z','Extract file at index [INDEX]':'Estrai file con indice [INDEX]','Search for file named [NAME]':'Cerca file chiamato [NAME]','AFL name at index [INDEX]':'Nome AFL con indice [INDEX]','File size at index [INDEX]':'Dimensione file con indice [INDEX]','Number of files in archive':'Numero file nell’archivio','Index of last search result':'Indice dell’ultimo risultato di ricerca','Complete file list as JSON':'Elenco completo dei file in JSON','Load AFS archive (legacy)':'Carica archivio AFS (legacy)','Load AFL name index (legacy)':'Carica indice nomi AFL (legacy)','Number of AFS files':'Numero file AFS','File name at index [I]':'Nome file all’indice [I]','File size at index [I]':'Dimensione file all’indice [I]','File offset at index [I]':'Offset file all’indice [I]','Search for name containing [Q]':'Cerca nome contenente [Q]','Search result index':'Indice risultato ricerca','Export file at index [I]':'Esporta file all’indice [I]','Export TXT index':'Esporta indice TXT','Export CSV index':'Esporta indice CSV','Export archive as ZIP':'Esporta archivio in formato ZIP','Replace file at index [I] with local file':'Sostituisci file all’indice [I] con file locale','BT3 Web Modder status':'Stato BT3 Web Modder','Replace selected AFS or PAK entry with a local file':'Sostituisci la voce AFS o PAK selezionata con un file locale','Analyze selected TexFile metadata':'Analizza i metadati TexFile selezionati','TexFile metadata as JSON':'Metadati TexFile in JSON','Scan selected model VIF stream':'Analizza lo stream VIF del modello selezionato','Model VIF scan as JSON':'Analisi VIF del modello in JSON','Rebase selected VIF TBP [TBP] CBP [CBP] TBP2 [TBP2] CBP2 [CBP2]':'Ricalcola VIF selezionato TBP [TBP] CBP [CBP] TBP2 [TBP2] CBP2 [CBP2]','Archive diagnostics':'Diagnostica archivio','Search name or entry':'Cerca nome o elemento','Close':'Chiudi','NAME / ENTRY                         TYPE / DETAILS':'NOME / ELEMENTO                         TIPO / DETTAGLI','Open AFS':'Apri AFS','Open PAK':'Apri PAK','Open selected':'Apri selezionato','Back':'Indietro','Extract selected':'Estrai selezionato','Export ZIP':'Esporta ZIP','Create AFS from ZIP':'Crea AFS da ZIP/RAR/7Z','No file selected.':'Nessun file selezionato.','Selection cancelled.':'Selezione annullata.'
       },
       en: {
-        'Waiting for an AFS or PAK archive.':'Waiting for an ISO, AFS or PAK file.',
+        'Waiting for an AFS or PAK archive.':'Waiting for an ISO, AFS or PAK file.', 'Download each file immediately':'Download each file immediately', 'Download collected files':'Download collected files',
         'Create new AFS from ZIP archive':'Create new AFS from ZIP/RAR/7Z archive',
         'Create AFS from ZIP':'Create AFS from ZIP/RAR/7Z',
         'Open ISO image':'Open BT3 ISO image',
@@ -3073,7 +3073,46 @@
     offset(a){const i=this.idx(a.I);return this.entries[i]?.offset||0;}
     search(a){const q=String(a.Q||'').toLowerCase();this.searchResultIndex=this.names.findIndex(n=>n.toLowerCase().includes(q));this.set(this.searchResultIndex<0?'Nessun risultato.':`Risultato: indice ${this.searchResultIndex}.`);}
     result(){return this.searchResultIndex;}
-    download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+    downloadNow(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+    download(blob,name){
+      if(this.batchDownloads){
+        this.pendingDownloads.push({blob,name:this.clean(name)});
+        this.updateBatchControls();
+        this.set(`File aggiunto alla raccolta: ${this.clean(name)} · ${this.pendingDownloads.length} file in attesa.`);
+        return;
+      }
+      this.downloadNow(blob,name);
+    }
+    updateBatchControls(){
+      if(!this.panel)return;
+      const button=this.panel.querySelector('[data-batch-download]');
+      const check=this.panel.querySelector('[data-batch-mode]');
+      if(button){button.textContent=this.t('Download collected files')+` (${this.pendingDownloads.length})`;button.disabled=this.pendingDownloads.length===0;}
+      if(check)check.checked=this.batchDownloads;
+    }
+    async downloadPending(){
+      if(!this.pendingDownloads.length){this.set('La raccolta è vuota.');return;}
+      try{
+        const items=this.pendingDownloads.slice();
+        this.set(`Preparazione ZIP: ${items.length} file · ${items.reduce((n,x)=>n+x.blob.size,0).toLocaleString()} byte.`);
+        const Z=await this.loadZip(),zip=new Z(),used=new Map();
+        for(const item of items){
+          const original=this.clean(item.name);
+          const dot=original.lastIndexOf('.');
+          const stem=dot>0?original.slice(0,dot):original;
+          const ext=dot>0?original.slice(dot):'';
+          const count=used.get(original)||0;
+          used.set(original,count+1);
+          const unique=count===0?original:`${stem}_${count+1}${ext}`;
+          zip.file(unique,item.blob);
+        }
+        const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:4}},m=>this.set(`Creazione raccolta ZIP: ${Math.floor(m.percent)}%`));
+        this.downloadNow(blob,'BT3_Web_Modder_0.3.1_file_raccolti.zip');
+        this.pendingDownloads.splice(0,items.length);
+        this.updateBatchControls();
+        this.set(`Raccolta scaricata: ${items.length} file · ZIP ${blob.size.toLocaleString()} byte.`);
+      }catch(error){this.set('Download raccolta non riuscito: '+error.message);}
+    }
     clean(n){return String(n||'file.bin').replace(/[\\/:*?"<>|]/g,'_');}
     async exportOne(a){const i=this.idx(a.I),e=this.entries[i];if(!this.afs||!e||!e.valid||e.isDirectory)return this.set('Invalid file index.');this.download(this.afs.slice(e.offset,e.offset+e.size),this.clean(this.names[i]));this.set('Export started.');}
     indexText(csv){const q=csv?',':'\t',quote=s=>csv?'"'+String(s).replace(/"/g,'""')+'"':s;return ['indice'+q+'nome'+q+'offset'+q+'dimensione'+q+'validita',...this.entries.map((e,i)=>[e.index,quote(this.names[i]),e.offset,e.size,e.valid?'OK':'FUORI ARCHIVIO'].join(q))].join('\n');}
@@ -3299,7 +3338,15 @@
       const q=document.createElement('input'); q.type='search'; q.placeholder=this.t('Search name or entry'); q.setAttribute('data-q','1');
       const language=document.createElement('select'); language.setAttribute('aria-label','Interface language');
       [['it','Italiano'],['es','Español'],['pt','Português'],['en','English'],['uk','Українська'],['ru','Русский']].forEach(([code,label])=>{const o=document.createElement('option');o.value=code;o.textContent=label;language.appendChild(o);}); language.value=this.lang; language.onchange=()=>this.setLanguage(language.value);
-      const close=this.btn(this.t('Close'),()=>p.style.display='none'); top.append(title,language,q,close);
+      const batchLabel=document.createElement('label');
+      Object.assign(batchLabel.style,{display:'inline-flex',alignItems:'center',gap:'5px',fontSize:'12px',whiteSpace:'nowrap',cursor:'pointer'});
+      const batchCheck=document.createElement('input');batchCheck.type='checkbox';batchCheck.checked=this.batchDownloads;batchCheck.setAttribute('data-batch-mode','1');
+      batchCheck.addEventListener('change',()=>{this.batchDownloads=batchCheck.checked;this.set(this.batchDownloads?'Download differiti: i file verranno raccolti in memoria fino al download ZIP finale.':'Download immediati attivati.');});
+      const batchText=document.createElement('span');batchText.textContent=this.t('Download each file immediately');
+      batchLabel.append(batchCheck,batchText);
+      const batchButton=this.btn(this.t('Download collected files')+` (${this.pendingDownloads.length})`,()=>this.downloadPending());
+      batchButton.setAttribute('data-batch-download','1');batchButton.disabled=this.pendingDownloads.length===0;
+      const close=this.btn(this.t('Close'),()=>p.style.display='none'); top.append(title,language,q,batchLabel,batchButton,close);
       const heads=document.createElement('div'); heads.textContent=this.t('NAME / ENTRY                         TYPE / DETAILS');
       Object.assign(heads.style,{display:'grid',gridTemplateColumns:'1fr 1fr',padding:'9px',background:'#20364b',fontWeight:'bold',gap:'8px'});
       const list=document.createElement('div'); list.setAttribute('data-list','1');
@@ -3324,6 +3371,7 @@
       const st=document.createElement('small'); st.setAttribute('data-status','1'); st.style.marginTop='7px';
       p.append(top,heads,list,foot,license,st); document.body.appendChild(p);
       q.addEventListener('input',()=>this.render());
+      this.updateBatchControls();
     }
     render() {
       if(!this.panel) return;
