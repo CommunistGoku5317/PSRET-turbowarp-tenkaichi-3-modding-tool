@@ -52,7 +52,7 @@ Texture indices are converted to RGBA by looking up each index in the decoded pa
 3. Click **Esporta PNG** on the relevant texture preview.
 4. Keep this PNG as a visual reference for external editing work.
 
-**Important:** exportQRSPreview() draws RGBA pixels to a browser canvas and calls canvas.toBlob(..., 'image/png'). The resulting PNG is a canvas-generated image, not guaranteed to be an indexed PNG. The import parser requires PNG color type 3 (indexed color), so the exported preview should not be assumed to be directly importable.
+**Important:** the current source exports an indexed PNG through createIndexedPNG(), preserving the QRS palette and pixel indices. The output uses PNG color type 3 and the original 4-bit or 8-bit depth, so it is designed to be accepted by the indexed-PNG import parser when dimensions and palette constraints still match. The importer also checks every PNG chunk CRC and rejects pixel indices outside the declared palette.
 
 ## 6. Editing rules for the indexed-PNG import parser
 
@@ -74,24 +74,13 @@ The QRS geometry checks also require an even width, a height divisible by 4 for 
 
 These are requirements of the source code's import parser, not a guarantee that the current import operation completes successfully.
 
-## 7. Re-injection status: currently blocked
+## 7. Re-injection status: implemented, but still requires real-archive validation
 
-The explorer includes a **Sostituisci con PNG** button and the class contains a substantial replaceQrsTexture() implementation. However, that path currently checks for:
+The current 0.3.1 source exports encodeQrs4Texture() and encodeQrs8Texture() from the QRS module. replaceQrsTexture() uses these functions to encode the indexed PNG pixels, rebuild the texture record, preserve the record tail, handle the palette according to the selected option, and rebuild the containing archive entry.
 
-~~~js
-decoder.encodeQrs4Texture
-decoder.encodeQrs8Texture
-~~~
+The earlier documentation statement that the encoder functions were missing is obsolete. The current source no longer stops at **Encoder QRS non inizializzato** merely because those functions are absent.
 
-The QRS module does not define or export either method. Its exported helpers include packPaletteIndices4() and copyPaletteIndices8(), but those only pack/copy linear palette indices; they do not perform the full reverse GS swizzle/encoding expected by the replacement routine.
-
-Consequently, the current replacement path stops with:
-
-~~~text
-Encoder QRS non inizializzato.
-~~~
-
-This is an implementation gap in the current source. Do not treat the following stages as a working end-to-end workflow until the encoder functions are implemented and tested.
+This does not prove that every texture variant can be safely re-injected. The reverse GS swizzle, shared-palette behavior, nested PAK/BPE handling, and final archive rebuild still need round-trip testing against representative original game files. Keep untouched backups and validate the rebuilt archive before using it.
 
 ## 8. What the replacement code is designed to do once the encoder exists
 
