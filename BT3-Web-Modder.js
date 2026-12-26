@@ -2568,9 +2568,15 @@
         return previews.length ? previews : null;
       })();
       this.qrsCache.set(index, pending);
-      const result = await pending;
-      this.qrsCache.set(index, result);
-      return result;
+      try {
+        const result = await pending;
+        this.qrsCache.set(index, result);
+        return result;
+      } catch (error) {
+        // Remove only this failed request; do not erase a newer concurrent retry.
+        if (this.qrsCache.get(index) === pending) this.qrsCache.delete(index);
+        throw error;
+      }
     }
     showQRSPreview(container, infos) {
       if (!infos) return;
@@ -2648,9 +2654,17 @@
       const raw=new Uint8Array(height*(rowBytes+1));
       for(let y=0;y<height;y++) {
         const rowStart=y*(rowBytes+1); raw[rowStart]=0;
-        if(bitDepth===8) raw.set(indices.subarray(y*width,(y+1)*width),rowStart+1);
-        else for(let x=0;x<width;x++) {
-          const value=indices[y*width+x]; if(value>15) throw new Error('Original 4-bit texture index exceeds 15.');
+        if(bitDepth===8) {
+          for(let x=0;x<width;x++) {
+            const value=Number(indices[y*width+x]);
+            if(!Number.isInteger(value)||value<0||value>=paletteCount)
+              throw new Error('Indice PNG fuori dalla palette in ('+x+','+y+').');
+            raw[rowStart+1+x]=value;
+          }
+        } else for(let x=0;x<width;x++) {
+          const value=Number(indices[y*width+x]);
+          if(!Number.isInteger(value)||value<0||value>15||value>=paletteCount)
+            throw new Error('Indice PNG fuori dalla palette 4-bit in ('+x+','+y+').');
           const at=rowStart+1+(x>>>1);
           if((x&1)===0) raw[at]=value<<4; else raw[at]|=value;
         }
@@ -2676,6 +2690,15 @@
         throw new Error('Il file selezionato non è un PNG valido.');
       const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
       const read32 = (p) => view.getUint32(p, false);
+      const crc32 = (data) => {
+        let crc = 0xffffffff;
+        for (const byte of data) {
+          crc ^= byte;
+          for (let bit = 0; bit < 8; bit++)
+            crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      };
       let pos = 8, width = 0, height = 0, bitDepth = 0, colorType = -1, interlace = -1;
       let palette = null, transparency = null, sawHeader = false, sawEnd = false;
       const idat = [];
@@ -2685,6 +2708,8 @@
         if (length > bytes.length - pos - 12) throw new Error('Chunk PNG troncato o con lunghezza non valida.');
         const type = String.fromCharCode(bytes[pos+4],bytes[pos+5],bytes[pos+6],bytes[pos+7]);
         const start = pos + 8, end = start + length;
+        if (crc32(bytes.subarray(pos + 4, end)) !== read32(end))
+          throw new Error('CRC non valido nel chunk PNG ' + type + '.');
         if (type === 'IHDR') {
           if (sawHeader || length !== 13) throw new Error('Header IHDR PNG non valido.');
           width = read32(start); height = read32(start+4);
@@ -2710,7 +2735,7 @@
           if (length !== 0) throw new Error('Chunk IEND PNG non valido.');
           sawEnd = true; pos = end + 4; break;
         }
-        pos = end + 4; // ignora CRC: i limiti e la struttura dei chunk vengono comunque verificati
+        pos = end + 4; // CRC verificato prima di interpretare il chunk
       }
       if (!sawHeader || !sawEnd) throw new Error('Struttura PNG incompleta (IHDR/IEND mancanti).');
       if (!palette) throw new Error('PNG senza palette PLTE: la sostituzione richiede una palette indicizzata.');
@@ -3118,7 +3143,23 @@
     indexText(csv){const q=csv?',':'\t',quote=s=>csv?'"'+String(s).replace(/"/g,'""')+'"':s;return ['indice'+q+'nome'+q+'offset'+q+'dimensione'+q+'validita',...this.entries.map((e,i)=>[e.index,quote(this.names[i]),e.offset,e.size,e.valid?'OK':'FUORI ARCHIVIO'].join(q))].join('\n');}
     txt(){this.download(new Blob([this.indexText(false)],{type:'text/plain;charset=utf-8'}),'BT3_Web_Modder_indice.txt');this.set('TXT esportato.');}
     csv(){this.download(new Blob([this.indexText(true)],{type:'text/csv;charset=utf-8'}),'BT3_Web_Modder_indice.csv');this.set('CSV esportato.');}
-    loadZip(){if(window.JSZip)return Promise.resolve(window.JSZip);if(this.zipPromise)return this.zipPromise;this.zipPromise=new Promise((ok,no)=>{const s=document.createElement('script');s.src=CDN;s.onload=()=>window.JSZip?ok(window.JSZip):no(Error('JSZip non disponibile.'));s.onerror=()=>no(Error('CDN JSZip non raggiungibile.'));document.head.appendChild(s);});return this.zipPromise;}
+    loadZip(){
+      if(window.JSZip)return Promise.resolve(window.JSZip);
+      if(this.zipPromise)return this.zipPromise;
+      const pending=new Promise((ok,no)=>{
+        const s=document.createElement('script');
+        s.src=CDN;
+        s.onload=()=>window.JSZip?ok(window.JSZip):no(Error('JSZip non disponibile.'));
+        s.onerror=()=>no(Error('CDN JSZip non raggiungibile.'));
+        document.head.appendChild(s);
+      });
+      const guarded=pending.catch(error=>{
+        if(this.zipPromise===guarded)this.zipPromise=null;
+        throw error;
+      });
+      this.zipPromise=guarded;
+      return guarded;
+    }
     async zip(){try{
       if(!this.afs || this.archiveType==='ISO')throw Error('Open an AFS or PAK archive before exporting its entries as ZIP.');const total=this.entries.reduce((a,e)=>a+(e.valid?e.size:0),0);
       this.set(`Caricamento JSZip… (${total.toLocaleString()} byte da preparare)`);const Z=await this.loadZip(),z=new Z();
