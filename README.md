@@ -40,6 +40,7 @@ The planned desktop packages are **Windows** and **Linux** only; macOS is not a 
 ## Known limitations
 
 - QRS 4-bit/8-bit decoding and palette association are format-sensitive; verify exported textures before using them in a mod.
+- The QRS PNG path validates indexed-pixel ranges and PNG chunk CRCs; failed QRS/ZIP load promises are cleared so a retry is possible. Re-injection still needs round-trip validation on representative original archives.
 - Some texture re-import paths remain experimental.
 - The extension requires TurboWarp's unsandboxed extension mode.
 
